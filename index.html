@@ -1,464 +1,104 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>22HRS30</title>
-  <style>
-    :root {
-      --bg: #020503;
-      --panel: #07110a;
-      --panel-2: #0d1c12;
-      --neon: #b5ff00;
-      --text: #e9f5ec;
-      --muted: #7f9b88;
-      --mine: #16331c;
-      --border: rgba(181, 255, 0, 0.22);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      overflow: hidden;
-    }
-
-    #matrix-bg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .app {
-      position: relative;
-      z-index: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      max-width: 920px;
-      margin: 0 auto;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      background: rgba(2, 5, 3, 0.86);
-      backdrop-filter: blur(6px);
-    }
-
-    /* Login */
-    .auth-screen {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 22px;
-      box-shadow: 0 0 32px rgba(181, 255, 0, 0.08);
-    }
-
-    .brand {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--neon);
-      text-align: center;
-      margin-bottom: 6px;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    .field input:focus { border-color: var(--neon); }
-
-    .btn-neon {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: var(--neon);
-      color: #020503;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .auth-status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #ff7b7b;
-      min-height: 18px;
-      text-align: center;
-    }
-
-    /* Chat */
-    .chat-screen {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .chat-screen.active { display: flex; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-left { display: flex; flex-direction: column; }
-    .topbar-title { font-weight: 800; color: var(--neon); letter-spacing: 1px; }
-    .topbar-user { font-size: 12px; color: var(--muted); }
-
-    .topbar-actions { display: flex; gap: 8px; }
-
-    .btn-sm {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .peer-bar {
-      display: flex;
-      gap: 8px;
-      padding: 10px 16px;
-      background: rgba(7, 17, 10, 0.9);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .peer-bar input {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .msg {
-      max-width: 78%;
-      padding: 10px 13px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.4;
-      word-break: break-word;
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-
-    .msg.mine {
-      align-self: flex-end;
-      background: var(--mine);
-      border-color: rgba(181, 255, 0, 0.45);
-    }
-
-    .msg-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-      text-align: right;
-    }
-
-    .composer {
-      display: flex;
-      gap: 8px;
-      padding: 12px 14px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-    }
-
-    .composer input {
-      flex: 1;
-      padding: 12px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    .composer button {
-      padding: 0 18px;
-      border-radius: 999px;
-      border: none;
-      background: var(--neon);
-      color: #020503;
-      font-weight: 800;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="matrix-bg"></canvas>
-
-  <div class="app">
-    <section id="authScreen" class="auth-screen">
-      <form id="authForm" class="auth-card">
-        <div class="brand">22HRS30</div>
-        <div class="brand-sub">Acesso privado por utilizador e senha</div>
-
-        <div class="field">
-          <label for="username">Nome de utilizador</label>
-          <input id="username" type="text" autocomplete="username" required />
-        </div>
-
-        <div class="field">
-          <label for="password">Senha</label>
-          <input id="password" type="password" autocomplete="current-password" required />
-        </div>
-
-        <button type="submit" class="btn-neon">Entrar</button>
-        <div id="authStatus" class="auth-status"></div>
-      </form>
-    </section>
-
-    <section id="chatScreen" class="chat-screen">
-      <header class="topbar">
-        <div class="topbar-left">
-          <span class="topbar-title">22HRS30</span>
-          <span id="currentUserLabel" class="topbar-user"></span>
-        </div>
-        <div class="topbar-actions">
-          <button id="logoutBtn" class="btn-sm" type="button">Sair</button>
-        </div>
-      </header>
-
-      <div class="peer-bar">
-        <input id="peerInput" type="text" placeholder="Utilizador destino (ex: contato2)" />
-        <button id="openChatBtn" class="btn-sm" type="button">Abrir</button>
-      </div>
-
-      <main id="messagesBox" class="messages"></main>
-
-      <form id="composerForm" class="composer">
-        <input id="msgInput" type="text" placeholder="Escreve uma mensagem..." autocomplete="off" />
-        <button type="submit">Enviar</button>
-      </form>
-    </section>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, collection, addDoc,
-      query, orderBy, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCF_6WPNDwMZ9Y5umpTI0Vw42wB3fudyMI",
-      authDomain: "hrs30-2c130.firebaseapp.com",
-      projectId: "hrs30-2c130",
-      storageBucket: "hrs30-2c130.firebasestorage.app",
-      messagingSenderId: "791223900463",
-      appId: "1:791223900463:web:876d783296577b42af29da",
-      measurementId: "G-52QKT2VJ3K"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Chuva de códigos colorida em canvas
-    const canvas = document.getElementById("matrix-bg");
-    const ctx = canvas.getContext("2d");
-    const glyphs = "0122HRS30#$*+-/<>";
-    const palette = ["#b5ff00", "#00f5a0", "#00d9f5", "#c084fc"];
-    let drops = [];
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const cols = Math.floor(canvas.width / 16);
-      drops = Array.from({ length: cols }, () => Math.random() * canvas.height);
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    setInterval(() => {
-      ctx.fillStyle = "rgba(2, 5, 3, 0.14)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = "14px monospace";
-      drops.forEach((y, i) => {
-        const char = glyphs[Math.floor(Math.random() * glyphs.length)];
-        ctx.fillStyle = palette[i % palette.length];
-        ctx.fillText(char, i * 16, y);
-        drops[i] = y > canvas.height && Math.random() > 0.975 ? 0 : y + 16;
-      });
-    }, 45);
-
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    let me = null;
-    let peer = "";
-    let unsubscribeMsgs = null;
-
-    const authScreen = document.getElementById("authScreen");
-    const chatScreen = document.getElementById("chatScreen");
-    const authForm = document.getElementById("authForm");
-    const authStatus = document.getElementById("authStatus");
-    const currentUserLabel = document.getElementById("currentUserLabel");
-    const peerInput = document.getElementById("peerInput");
-    const messagesBox = document.getElementById("messagesBox");
-    const composerForm = document.getElementById("composerForm");
-    const msgInput = document.getElementById("msgInput");
-
-    function threadId(a, b) {
-      return [a, b].sort().join("__");
-    }
-
-    function subscribeThread() {
-      if (unsubscribeMsgs) unsubscribeMsgs();
-      messagesBox.innerHTML = "";
-      if (!me || !peer) return;
-
-      const ref = collection(db, "threads", threadId(me, peer), "messages");
-      const q = query(ref, orderBy("createdAt", "asc"));
-
-      unsubscribeMsgs = onSnapshot(q, (snap) => {
-        messagesBox.innerHTML = "";
-        snap.forEach((d) => {
-          const m = d.data();
-          const el = document.createElement("div");
-          el.className = "msg" + (m.from === me ? " mine" : "");
-          el.textContent = m.text || "";
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          meta.textContent = m.from;
-          el.appendChild(meta);
-          messagesBox.appendChild(el);
-        });
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-      });
-    }
-
-    authForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      authStatus.textContent = "A autenticar...";
-
-      const user = document.getElementById("username").value.trim().toLowerCase();
-      const pass = document.getElementById("password").value;
-
-      if (!/^[a-z0-9_]{3,20}$/.test(user) || pass.length < 4) {
-        authStatus.textContent = "Utilizador (3-20 caracteres) ou senha curta.";
-        return;
-      }
-
-      try {
-        const cred = await signInAnonymously(auth);
-        const passHash = await sha256(`${user}:${pass}`);
-        const userRef = doc(db, "users", user);
-        const snap = await getDoc(userRef);
-
-        if (!snap.exists()) {
-          await setDoc(userRef, {
-            username: user,
-            passHash,
-            uid: cred.user.uid,
-            createdAt: serverTimestamp()
-          });
-        } else if (snap.data().passHash !== passHash) {
-          authStatus.textContent = "Senha incorreta para este utilizador.";
-          return;
-        }
-
-        me = user;
-        currentUserLabel.textContent = `Conectado como @${me}`;
-        authScreen.style.display = "none";
-        chatScreen.classList.add("active");
-        authStatus.textContent = "";
-      } catch (err) {
-        authStatus.textContent = "Erro ao entrar: " + err.message;
-      }
-    });
-
-    document.getElementById("openChatBtn").addEventListener("click", () => {
-      peer = peerInput.value.trim().toLowerCase();
-      if (!peer || peer === me) return;
-      subscribeThread();
-    });
-
-    composerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = msgInput.value.trim();
-      if (!me || !peer || !text) return;
-
-      msgInput.value = "";
-      await addDoc(collection(db, "threads", threadId(me, peer), "messages"), {
-        from: me,
-        to: peer,
-        text,
-        createdAt: serverTimestamp()
-      });
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      if (unsubscribeMsgs) unsubscribeMsgs();
-      me = null;
-      peer = "";
-      chatScreen.classList.remove("active");
-      authScreen.style.display = "flex";
-      document.getElementById("password").value = "";
-    });
-  </script>
-</body>
-</html>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hk-bg:#020503;
+  --hk-panel:#060c08;
+  --hk-neon:#00ff88;
+  --hk-dim:rgba(0,255,136,.32);
+  --hk-soft:rgba(0,255,136,.08);
+  --hk-text:#d8ffe9;
+  --hk-muted:#5f9c7b;
+}
+*{
+  box-sizing:border-box !important;
+  font-family:'JetBrains Mono',monospace !important;
+}
+html,body{
+  background:var(--hk-bg) !important;
+  color:var(--hk-text) !important;
+  background-image:
+    linear-gradient(rgba(0,255,136,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,136,.04) 1px,transparent 1px) !important;
+  background-size:22px 22px !important;
+}
+/* Linhas sutis de monitor CRT / terminal */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,.18) 0px,
+    rgba(0,0,0,.18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+header,nav,.header,.topbar{
+  background:rgba(4,9,6,.96) !important;
+  border-bottom:1px solid var(--hk-neon) !important;
+  box-shadow:0 0 18px rgba(0,255,136,.12) !important;
+}
+h1,h2,h3{
+  color:var(--hk-neon) !important;
+  letter-spacing:3px !important;
+  text-transform:uppercase !important;
+  text-shadow:0 0 10px rgba(0,255,136,.45) !important;
+}
+input,textarea,select{
+  background:#040805 !important;
+  color:var(--hk-neon) !important;
+  border:1px solid var(--hk-dim) !important;
+  border-radius:2px !important;
+  box-shadow:inset 0 0 10px rgba(0,255,136,.06) !important;
+}
+input::placeholder,textarea::placeholder{
+  color:var(--hk-muted) !important;
+}
+input:focus,textarea:focus{
+  outline:none !important;
+  border-color:var(--hk-neon) !important;
+  box-shadow:0 0 12px rgba(0,255,136,.28) !important;
+}
+button{
+  background:#062415 !important;
+  color:var(--hk-neon) !important;
+  border:1px solid var(--hk-neon) !important;
+  border-radius:2px !important;
+  text-transform:uppercase !important;
+  letter-spacing:1.5px !important;
+  font-weight:700 !important;
+  box-shadow:0 0 10px rgba(0,255,136,.15) !important;
+}
+button:hover,button:active{
+  background:var(--hk-neon) !important;
+  color:#020503 !important;
+  box-shadow:0 0 16px rgba(0,255,136,.5) !important;
+}
+/* Mensagens com cara de log de terminal */
+.msg,.message,.bubble,.chat-msg{
+  background:var(--hk-panel) !important;
+  border:1px solid var(--hk-dim) !important;
+  border-left:3px solid var(--hk-neon) !important;
+  border-radius:2px !important;
+  color:var(--hk-text) !important;
+}
+.msg.me,.message.me,.sent,.self{
+  background:#082014 !important;
+  border-left:1px solid var(--hk-dim) !important;
+  border-right:3px solid var(--hk-neon) !important;
+}
+small,.time,.timestamp,.meta{
+  color:var(--hk-muted) !important;
+  font-size:10px !important;
+}
+/* Barra de rolagem */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#020503}
+::-webkit-scrollbar-thumb{background:#00ff884d}
+::-webkit-scrollbar-thumb:hover{background:#00ff88}
+</style>
